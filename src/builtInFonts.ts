@@ -8,12 +8,12 @@ export interface BuiltInFont {
 }
 
 export const builtInFonts: BuiltInFont[] = [
-  { id: 'zhixiang', name: '智享', family: 'XingBuiltIn-ZhiXiang', file: '智享.otf' },
-  { id: 'gehei', name: '格黑', family: 'XingBuiltIn-GeHei', file: '格黑.otf' },
-  { id: 'chuangji', name: '窗机', family: 'XingBuiltIn-ChuangJi', file: '窗机.otf' },
-  { id: 'qianyan', name: '千言', family: 'XingBuiltIn-QianYan', file: '千言.otf' },
-  { id: 'jianhei', name: '间黑', family: 'XingBuiltIn-JianHei', file: '间黑.otf' },
-  { id: 'zhishang', name: '智尚体', family: 'XingBuiltIn-ZhiShang', file: '智尚体.otf' },
+  { id: 'zhixiang', name: '智享', family: 'ShanghaiSupplyBuiltIn-ZhiXiang', file: '智享.otf' },
+  { id: 'gehei', name: '格黑', family: 'ShanghaiSupplyBuiltIn-GeHei', file: '格黑.otf' },
+  { id: 'chuangji', name: '窗机', family: 'ShanghaiSupplyBuiltIn-ChuangJi', file: '窗机.otf' },
+  { id: 'qianyan', name: '千言', family: 'ShanghaiSupplyBuiltIn-QianYan', file: '千言.otf' },
+  { id: 'jianhei', name: '间黑', family: 'ShanghaiSupplyBuiltIn-JianHei', file: '间黑.otf' },
+  { id: 'zhishang', name: '智尚体', family: 'ShanghaiSupplyBuiltIn-ZhiShang', file: '智尚体.otf' },
 ]
 
 let fontLoadPromise: Promise<BuiltInFont[]> | null = null

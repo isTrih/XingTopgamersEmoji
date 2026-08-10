@@ -10,7 +10,8 @@ import {
 import { palettes } from './palettes'
 import { useEmojiCanvas } from './useEmojiCanvas'
 import type { EditorState, Palette } from './types'
-import defaultLogoUrl from '../Logo.png'
+import bogapLogoUrl from '../BOGAP.png'
+import triAllianceLogoUrl from '../TriAlliance.png'
 import { AvatarEditor } from './AvatarEditor'
 import { FontSelect } from './FontSelect'
 import { useBuiltInFonts } from './builtInFonts'
@@ -19,6 +20,14 @@ import { canvasToPngBlob, useCreationHistory, useHistorySaveStatus, type SaveCre
 import { usePersistentState } from './usePersistentState'
 
 const PRESETS_PER_PAGE = 20
+const SYSTEM_EMOJI_FONT = 'ShanghaiSupplyEmojiDefault'
+
+const builtInLogos = [
+  { id: 'bogap', name: 'BOGAP', fileName: 'BOGAP.png', url: bogapLogoUrl },
+  { id: 'tri-alliance', name: 'TriAlliance', fileName: 'TriAlliance.png', url: triAllianceLogoUrl },
+] as const
+
+type BuiltInLogoId = (typeof builtInLogos)[number]['id']
 
 const initialState: EditorState = {
   style: 'classic',
@@ -78,13 +87,15 @@ function RangeField({
 }
 
 function EmojiEditor({ onSaveHistory }: { onSaveHistory: (item: SaveCreationInput) => Promise<boolean> }) {
-  const [state, setState] = usePersistentState<EditorState>('xingemoji:settings:emoji:v1', initialState)
-  const [preferredFontFamily, setPreferredFontFamily] = usePersistentState('xingemoji:settings:emoji-font:v1', 'XingEmojiDefault')
-  const [fontFamily, setFontFamily] = useState('XingEmojiDefault')
+  const [state, setState] = usePersistentState<EditorState>('shanghai-supply:settings:emoji:v1', initialState)
+  const [preferredFontFamily, setPreferredFontFamily] = usePersistentState('shanghai-supply:settings:emoji-font:v1', SYSTEM_EMOJI_FONT)
+  const [preferredLogoId, setPreferredLogoId] = usePersistentState<BuiltInLogoId>('shanghai-supply:settings:emoji-logo:v1', 'bogap')
+  const [fontFamily, setFontFamily] = useState(SYSTEM_EMOJI_FONT)
   const [fontName, setFontName] = useState('系统粗体')
   const [logoImage, setLogoImage] = useState<HTMLImageElement | null>(null)
-  const [defaultLogoImage, setDefaultLogoImage] = useState<HTMLImageElement | null>(null)
-  const [logoName, setLogoName] = useState('Logo.png')
+  const [builtInLogoImages, setBuiltInLogoImages] = useState<Partial<Record<BuiltInLogoId, HTMLImageElement>>>({})
+  const [activeLogo, setActiveLogo] = useState<BuiltInLogoId | 'custom'>(preferredLogoId)
+  const [logoName, setLogoName] = useState<string>(() => builtInLogos.find((logo) => logo.id === preferredLogoId)?.fileName ?? 'BOGAP.png')
   const [presetQuery, setPresetQuery] = useState('')
   const [presetKind, setPresetKind] = useState<Palette['kind']>('tonal')
   const [presetPage, setPresetPage] = useState(0)
@@ -117,17 +128,32 @@ function EmojiEditor({ onSaveHistory }: { onSaveHistory: (item: SaveCreationInpu
   }
 
   useEffect(() => {
-    const image = new Image()
-    image.onload = () => {
-      setDefaultLogoImage(image)
-      setLogoImage((current) => current ?? image)
+    let cancelled = false
+    builtInLogos.forEach((logo) => {
+      const image = new Image()
+      image.onload = () => {
+        if (!cancelled) setBuiltInLogoImages((current) => ({ ...current, [logo.id]: image }))
+      }
+      image.src = logo.url
+    })
+    return () => {
+      cancelled = true
     }
-    image.src = defaultLogoUrl
   }, [])
 
   useEffect(() => {
-    if (preferredFontFamily === 'XingEmojiDefault') {
-      setFontFamily('XingEmojiDefault')
+    if (activeLogo === 'custom') return
+    const image = builtInLogoImages[activeLogo]
+    const logo = builtInLogos.find((item) => item.id === activeLogo)
+    if (image && logo) {
+      setLogoImage(image)
+      setLogoName(logo.fileName)
+    }
+  }, [activeLogo, builtInLogoImages])
+
+  useEffect(() => {
+    if (preferredFontFamily === SYSTEM_EMOJI_FONT) {
+      setFontFamily(SYSTEM_EMOJI_FONT)
       setFontName('系统粗体')
       return
     }
@@ -158,7 +184,7 @@ function EmojiEditor({ onSaveHistory }: { onSaveHistory: (item: SaveCreationInpu
     if (fontUrlRef.current) URL.revokeObjectURL(fontUrlRef.current)
     const url = URL.createObjectURL(file)
     fontUrlRef.current = url
-    const family = `XingEmoji-${Date.now()}`
+    const family = `ShanghaiSupplyEmoji-${Date.now()}`
     const face = new FontFace(family, `url(${url})`)
     try {
       await face.load()
@@ -181,9 +207,19 @@ function EmojiEditor({ onSaveHistory }: { onSaveHistory: (item: SaveCreationInpu
     image.onload = () => {
       setLogoImage(image)
       setLogoName(file.name)
+      setActiveLogo('custom')
     }
     image.onerror = () => window.alert('Logo 读取失败，请换一张 PNG、JPG、WebP 或 SVG。')
     image.src = url
+  }
+
+  const selectBuiltInLogo = (id: BuiltInLogoId) => {
+    if (logoUrlRef.current) {
+      URL.revokeObjectURL(logoUrlRef.current)
+      logoUrlRef.current = null
+    }
+    setPreferredLogoId(id)
+    setActiveLogo(id)
   }
 
   useEffect(() => () => {
@@ -191,7 +227,7 @@ function EmojiEditor({ onSaveHistory }: { onSaveHistory: (item: SaveCreationInpu
     if (logoUrlRef.current) URL.revokeObjectURL(logoUrlRef.current)
   }, [])
 
-  const downloadName = useMemo(() => `${state.text.trim() || '星图表情'}.png`, [state.text])
+  const downloadName = useMemo(() => `${state.text.trim() || '上海苏配表情'}.png`, [state.text])
   const download = () => {
     const canvas = canvasRef.current
     if (!canvas) return
@@ -222,11 +258,10 @@ function EmojiEditor({ onSaveHistory }: { onSaveHistory: (item: SaveCreationInpu
 
   const reset = () => {
     setState(initialState)
-    setFontFamily('XingEmojiDefault')
-    setPreferredFontFamily('XingEmojiDefault')
+    setFontFamily(SYSTEM_EMOJI_FONT)
+    setPreferredFontFamily(SYSTEM_EMOJI_FONT)
     setFontName('系统粗体')
-    setLogoImage(defaultLogoImage)
-    setLogoName('Logo.png')
+    selectBuiltInLogo('bogap')
   }
 
   return (
@@ -259,7 +294,7 @@ function EmojiEditor({ onSaveHistory }: { onSaveHistory: (item: SaveCreationInpu
               <FontSelect
                 label="内置字体"
                 value={fontFamily}
-                systemFamily="XingEmojiDefault"
+                systemFamily={SYSTEM_EMOJI_FONT}
                 systemName="系统粗体"
                 currentName={fontName}
                 fonts={availableFonts}
@@ -269,6 +304,19 @@ function EmojiEditor({ onSaveHistory }: { onSaveHistory: (item: SaveCreationInpu
                   setFontName(name)
                 }}
               />
+              <div className="logo-picker" role="group" aria-label="内置 Logo">
+                {builtInLogos.map((logo) => (
+                  <button
+                    type="button"
+                    key={logo.id}
+                    className={`logo-option ${activeLogo === logo.id ? 'active' : ''}`}
+                    onClick={() => selectBuiltInLogo(logo.id)}
+                  >
+                    <span className="logo-option-preview"><img src={logo.url} alt="" /></span>
+                    <span>{logo.name}</span>
+                  </button>
+                ))}
+              </div>
               <div className="upload-grid">
                 <label className="upload-card">
                   <span className="upload-icon"><Upload size={18} /></span>

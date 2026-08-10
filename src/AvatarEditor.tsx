@@ -31,8 +31,8 @@ const initialState: AvatarEditorState = {
 }
 
 const systemFonts: AvatarFontFamilies = {
-  top: 'XingAvatarSystemTop',
-  bottom: 'XingAvatarSystemBottom',
+  top: 'ShanghaiSupplyAvatarSystemTop',
+  bottom: 'ShanghaiSupplyAvatarSystemBottom',
 }
 
 function RangeField({
@@ -115,8 +115,8 @@ function NumberField({
 }
 
 export function AvatarEditor({ onSaveHistory }: { onSaveHistory: (item: SaveCreationInput) => Promise<boolean> }) {
-  const [state, setState] = usePersistentState<AvatarEditorState>('xingemoji:settings:avatar:v1', initialState)
-  const [preferredFonts, setPreferredFonts] = usePersistentState<AvatarFontFamilies>('xingemoji:settings:avatar-fonts:v1', systemFonts)
+  const [state, setState] = usePersistentState<AvatarEditorState>('shanghai-supply:settings:avatar:v1', initialState)
+  const [preferredFonts, setPreferredFonts] = usePersistentState<AvatarFontFamilies>('shanghai-supply:settings:avatar-fonts:v1', systemFonts)
   const [avatarImage, setAvatarImage] = useState<HTMLImageElement | null>(null)
   const [avatarName, setAvatarName] = useState('尚未上传')
   const [fonts, setFonts] = useState<AvatarFontFamilies>(systemFonts)
@@ -175,7 +175,7 @@ export function AvatarEditor({ onSaveHistory }: { onSaveHistory: (item: SaveCrea
   const handleFontUpload = async (position: 'top' | 'bottom', file?: File) => {
     if (!file) return
     const url = URL.createObjectURL(file)
-    const family = `XingAvatar-${position}-${Date.now()}`
+    const family = `ShanghaiSupplyAvatar-${position}-${Date.now()}`
     const face = new FontFace(family, `url(${url})`)
 
     try {
@@ -207,7 +207,7 @@ export function AvatarEditor({ onSaveHistory }: { onSaveHistory: (item: SaveCrea
 
   const fileName = useMemo(() => {
     const originalName = avatarName.replace(/\.[^.]+$/, '')
-    return `${originalName === '尚未上传' ? '星图头像' : originalName}-头像框.png`
+    return `${originalName === '尚未上传' ? '上海苏配头像' : originalName}-头像框.png`
   }, [avatarName])
 
   const download = () => {

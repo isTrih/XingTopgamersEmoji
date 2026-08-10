@@ -1,4 +1,4 @@
-# 星图 · 表情包工坊
+# 上海苏配 · 表情包工坊
 
 一个纯浏览器运行的横幅表情包生成器，使用 React、TypeScript、TanStack Router、Vite 与 Canvas 构建。
 
@@ -7,6 +7,7 @@
 - 输入最长 12 个字符并实时预览
 - 上传 TTF、OTF、WOFF、WOFF2 字体
 - 上传 PNG、JPG、WebP、SVG Logo
+- 内置 BOGAP 与 TriAlliance 两款 Logo，可即时切换并记住选择
 - 调整文字厚底描边渐变、文字渐变与立体阴影
 - 自动合并 Logo 与文字轮廓，并填满文字和 Logo 内部的封闭孔洞
 - Logo 根据文字真实字形高度自动等高并居中，不需要手动调节

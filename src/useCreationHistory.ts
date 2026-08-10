@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-const DATABASE_NAME = 'xing-emoji-studio'
+const DATABASE_NAME = 'shanghai-supply-emoji-studio'
 const DATABASE_VERSION = 1
 const STORE_NAME = 'creations'
 
